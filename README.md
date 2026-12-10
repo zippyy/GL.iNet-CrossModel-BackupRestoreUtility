@@ -25,20 +25,28 @@ not duplicated here.
 
 ## Quick Install
 
-The current release, [v2.0.0-17](https://github.com/zippyy/GL.iNet-CrossModel-BackupRestoreUtility/releases/latest), ships one package per package-manager family. Both commands below download their package directly from the latest GitHub release, so there is no manual download or file transfer:
+One command installs the correct package for this router. `install.sh` asks the latest release what it published, picks the `.apk` or the `.ipk` to match the package manager on the box, checks the published SHA-256 and installs it — no choosing between links, and nothing to edit when a release changes:
+
+```sh
+curl -fsSL -o /tmp/install.sh https://raw.githubusercontent.com/zippyy/GL.iNet-CrossModel-BackupRestoreUtility/main/install.sh && sh /tmp/install.sh
+```
+
+- `sh /tmp/install.sh --dry-run` resolves, downloads and verifies, then stops.
+- `sh /tmp/install.sh -v v2.0.0-17` pins a release instead of taking the latest.
+- `GLX_PKG_MGR=apk|ipk sh /tmp/install.sh` overrides detection, for a box where both tools exist.
+
+Detection is `apk --version` first, then `opkg`; on an apk firmware the script also writes the release's `glinet-crossmodel.pub` to `/etc/apk/keys/` before installing, so the signed package is trusted without a manual step. It needs `root` only for the install step, plus a CA bundle for HTTPS: stock firmware ships one, and `opkg install ca-bundle` / `apk add ca-bundle` covers a stripped image.
+
+The current release, [v2.0.0-17](https://github.com/zippyy/GL.iNet-CrossModel-BackupRestoreUtility/releases/latest), ships one package per package-manager family:
 
 | Firmware / package manager | Package | Install |
 | --- | --- | --- |
-| GL.iNet 4.x / OpenWrt using `opkg` | `.ipk` | one-line IPK command below |
-| OpenWrt 25.x / newer GL.iNet using apk-tools 3.x | signed `.apk` | one-line APK command below |
+| GL.iNet 4.x / OpenWrt using `opkg` | `.ipk` | `install.sh`, or the manual command below |
+| OpenWrt 25.x / newer GL.iNet using apk-tools 3.x | signed `.apk` | `install.sh`, or the manual command below |
 
-Not sure which family your router uses? If `apk --version` works, use the APK command. If `opkg --version` works (or `apk` is not found), use the IPK command. Or run:
+The manual commands below are kept for anyone who wants to run the steps by hand. Their filenames embed the release version, so they need editing whenever a release changes; `install.sh` does not.
 
-```sh
-command -v apk >/dev/null 2>&1 && echo "Use APK (apk-tools)" || echo "Use IPK (opkg)"
-```
-
-### GL.iNet 4.x / opkg firmware
+### Manual install: GL.iNet 4.x / opkg firmware
 
 For GL.iNet 4.x and OpenWrt firmware that installs packages with `opkg`. Copy and paste this single line:
 
@@ -46,7 +54,7 @@ For GL.iNet 4.x and OpenWrt firmware that installs packages with `opkg`. Copy an
 curl -fsSL -o /tmp/luci-app-glinet-crossmodel-backup.ipk https://github.com/zippyy/GL.iNet-CrossModel-BackupRestoreUtility/releases/latest/download/luci-app-glinet-crossmodel-backup_2.0.0-17_all.ipk && opkg install /tmp/luci-app-glinet-crossmodel-backup.ipk
 ```
 
-### OpenWrt 25.x / GL.iNet apk firmware
+### Manual install: OpenWrt 25.x / GL.iNet apk firmware
 
 For OpenWrt 25.x and newer GL.iNet firmware that installs packages with apk-tools 3.x. apk-tools refuses unsigned packages with `UNTRUSTED signature`, so the release `.apk` is signed and its public key, `glinet-crossmodel.pub`, must be trusted first. This single line trusts the key, downloads the signed package, and installs it:
 
@@ -75,7 +83,7 @@ curl -fsSL -o /tmp/luci-app-glinet-crossmodel-backup.apk https://github.com/zipp
 apk add /tmp/luci-app-glinet-crossmodel-backup.apk
 ```
 
-> **Maintainers:** release asset filenames embed the release version (`luci-app-glinet-crossmodel-backup_2.0.0-17_all.ipk`, `luci-app-glinet-crossmodel-backup-2.0.0-r17-noarch.apk`), so each new release produces new filenames. Update the two one-line installer commands whenever a release changes; the `/releases/latest/download/` prefix keeps resolving to the newest release.
+> **Maintainers:** release asset filenames embed the release version (`luci-app-glinet-crossmodel-backup_2.0.0-17_all.ipk`, `luci-app-glinet-crossmodel-backup-2.0.0-r17-noarch.apk`), so each new release produces new filenames. `install.sh` reads the names from the release and needs no edits; the two manual commands above do need updating whenever a release changes, because they carry the filename inline (the `/releases/latest/download/` prefix keeps resolving to the newest release).
 
 ## Safety model
 

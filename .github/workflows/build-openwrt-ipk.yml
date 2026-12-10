@@ -31,7 +31,8 @@ jobs:
             openwrt/luci-app-glinet-crossmodel-backup/root/usr/libexec/gcm-glui-integrate \
             openwrt/luci-app-glinet-crossmodel-backup/root/etc/init.d/gcm-glui-integration \
             scripts/real-router-smoke.sh \
-            scripts/build-openwrt-apk.sh
+            scripts/build-openwrt-apk.sh \
+            install.sh
 
       - name: Build package
         run: |
