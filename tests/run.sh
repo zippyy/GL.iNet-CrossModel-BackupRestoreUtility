@@ -22,3 +22,4 @@ sh -n "$ROOT/openwrt/luci-app-glinet-crossmodel-backup/root/etc/init.d/gcm-glui-
 sh -n "$ROOT/tests/test-preserve-lan-ip.sh"
 sh -n "$ROOT/tests/test-preserve-ui.sh"
 sh -n "$ROOT/scripts/real-router-smoke.sh"
+sh -n "$ROOT/install.sh"
