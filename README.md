@@ -35,7 +35,7 @@ curl -fsSL -o /tmp/install.sh https://raw.githubusercontent.com/zippyy/GL.iNet-C
 - `sh /tmp/install.sh -v v2.0.0-17` pins a release instead of taking the latest.
 - `GLX_PKG_MGR=apk|ipk sh /tmp/install.sh` overrides detection, for a box where both tools exist.
 
-Detection is `apk --version` first, then `opkg`; on an apk firmware the script also writes the release's `glinet-crossmodel.pub` to `/etc/apk/keys/` before installing, so the signed package is trusted without a manual step. It needs `root` only for the install step, and `ca-bundle` for HTTPS (both packet managers carry it by default).
+Detection is `apk --version` first, then `opkg`; on an apk firmware the script also writes the release's `glinet-crossmodel.pub` to `/etc/apk/keys/` before installing, so the signed package is trusted without a manual step. It needs `root` only for the install step, plus a CA bundle for HTTPS: stock firmware ships one, and `opkg install ca-bundle` / `apk add ca-bundle` covers a stripped image.
 
 The current release, [v2.0.0-17](https://github.com/zippyy/GL.iNet-CrossModel-BackupRestoreUtility/releases/latest), ships one package per package-manager family:
 
